@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#102a56" />
+  <title>Kıyafet Kontrolü - DesuProject</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Okul logosu şablonu (gerçek logonuzu img olarak değiştirebilirsiniz) -->
+  <template id="school-logo-tpl">
+    <div class="school-logo" title="Okul Logosu">
+      <svg viewBox="0 0 64 64" width="38" height="38" aria-hidden="true">
+        <circle cx="32" cy="32" r="29" fill="#ffffff" stroke="#102a56" stroke-width="3"/>
+        <circle cx="32" cy="32" r="23" fill="none" stroke="#c4a24d" stroke-width="1.5" stroke-dasharray="3 2"/>
+        <path d="M18 39c6-3 10-3 14 0 4-3 8-3 14 0V24c-6-3-10-3-14 0-4-3-8-3-14 0v15z" fill="#102a56"/>
+        <path d="M32 16l2 5h-4l2-5z" fill="#c4a24d"/>
+      </svg>
+    </div>
+  </template>
+
+  <div class="app-shell">
+    <!-- 1. GİRİŞ EKRANI -->
+    <section id="screen-login" class="screen active">
+      <header class="topbar">
+        <div class="topbar-left"></div>
+        <div class="topbar-right logo-slot"></div>
+      </header>
+
+      <main class="login-content">
+        <h1>Öğretmen Girişi</h1>
+        <p class="subtitle">Sadece yetkili personel içindir</p>
+
+        <form id="login-form" class="form-stack">
+          <div class="input-wrap">
+            <span class="input-icon">👤</span>
+            <input type="text" id="login-username" placeholder="Kullanıcı Adı (ör: Derya Erikli)" autocomplete="username" required />
+          </div>
+
+          <div class="input-wrap">
+            <span class="input-icon">🔒</span>
+            <input type="password" id="login-password" placeholder="Şifre" autocomplete="current-password" required />
+            <button type="button" id="toggle-pass" class="icon-btn" aria-label="Şifreyi göster">👁</button>
+          </div>
+
+          <div id="login-error" class="error-box hidden"></div>
+
+          <button type="submit" id="login-btn" class="btn btn-primary">Giriş Yap</button>
+        </form>
+      </main>
+
+      <footer class="footer footer-strong">DesuProject</footer>
+    </section>
+
+    <!-- 2. ANA EKRAN -->
+    <section id="screen-home" class="screen">
+      <header class="topbar">
+        <button type="button" class="pill-btn" data-go="feedback">
+          <span>✉️</span> Öneri ve Şikayet
+        </button>
+        <div class="topbar-right logo-slot"></div>
+      </header>
+
+      <main class="page-content">
+        <p class="school-name" id="school-name-label">Okul Kıyafet Takip Sistemi</p>
+        <h2 class="page-title">Öğrenci &amp; Kıyafet Yönetimi</h2>
+        <p class="welcome-text" id="welcome-user">Hoş geldiniz</p>
+
+        <button type="button" class="hero-card" data-go="check">
+          <div class="hero-icon">👕</div>
+          <div class="hero-title">Kıyafet Kontrolü</div>
+          <div class="hero-sub">Haftalık sıra ve ihlal takibi</div>
+          <span class="hero-cta">Kontrolü Başlat &rsaquo;</span>
+        </button>
+
+        <button type="button" class="menu-card" data-go="students">
+          <div class="menu-icon">👥</div>
+          <div>
+            <div class="menu-title">Öğrenci Listesi</div>
+            <div class="menu-sub">Sınıflar ve öğrenci durumları</div>
+          </div>
+        </button>
+
+        <button type="button" id="logout-btn" class="logout-link">Çıkış Yap</button>
+      </main>
+
+      <footer class="footer">DesuProject</footer>
+    </section>
+
+    <!-- 3. KIYAFET KONTROLÜ EKRANI -->
+    <section id="screen-check" class="screen">
+      <header class="topbar topbar-bordered">
+        <button type="button" class="back-btn" data-go="home" aria-label="Geri">&larr;</button>
+        <span class="topbar-title">Kıyafet Kontrolü</span>
+        <div class="topbar-right logo-slot"></div>
+      </header>
+
+      <main class="page-content">
+        <div class="search-wrap">
+          <span class="input-icon">🔍</span>
+          <input type="text" id="check-search" placeholder="Öğrenci adı, sınıf veya no ara..." autocomplete="off" />
+          <button type="button" id="check-clear" class="icon-btn hidden" aria-label="Temizle">&times;</button>
+        </div>
+
+        <div id="search-results" class="results-list"></div>
+
+        <div id="student-detail" class="hidden">
+          <div class="student-card">
+            <div class="student-header">
+              <div class="avatar">🎓</div>
+              <div>
+                <div class="student-name" id="detail-name"></div>
+                <div class="student-meta" id="detail-meta"></div>
+              </div>
+            </div>
+            <div id="detail-alert" class="alert-box"></div>
+            <div id="detail-history" class="history-list"></div>
+          </div>
+
+          <div class="section-label">İhlal Türü Seçin</div>
+          <div class="chip-group" id="violation-chips">
+            <button type="button" class="chip active" data-type="Forma yok">Forma yok</button>
+            <button type="button" class="chip" data-type="Uygunsuz pantolon">Uygunsuz pantolon</button>
+            <button type="button" class="chip" data-type="Uygunsuz ayakkabı">Uygunsuz ayakkabı</button>
+            <button type="button" class="chip" data-type="Diğer">Diğer</button>
+          </div>
+
+          <div class="input-wrap">
+            <input type="text" id="violation-note" placeholder="Not ekle (isteğe bağlı)..." />
+          </div>
+
+          <div class="auto-date">
+            <span>📅</span> Tarih: <strong id="auto-date-text"></strong> (Otomatik)
+          </div>
+
+          <button type="button" id="save-violation-btn" class="btn btn-danger">Kıyafet İhlali Kaydet</button>
+        </div>
+      </main>
+
+      <footer class="footer">DesuProject</footer>
+    </section>
+
+    <!-- 4. ÖNERİ VE ŞİKAYET KUTUSU -->
+    <section id="screen-feedback" class="screen">
+      <header class="topbar topbar-bordered">
+        <button type="button" class="back-btn" data-go="home" aria-label="Geri">&larr;</button>
+        <span class="topbar-title">Öneri ve Şikayet Kutusu</span>
+        <div class="topbar-right logo-slot"></div>
+      </header>
+
+      <main class="page-content">
+        <div class="chip-group" id="feedback-categories">
+          <button type="button" class="cat-pill active" data-cat="Öneri">Öneri</button>
+          <button type="button" class="cat-pill" data-cat="Şikayet">Şikayet</button>
+          <button type="button" class="cat-pill" data-cat="Teknik Sorun">Teknik Sorun</button>
+        </div>
+
+        <label class="field-label" for="fb-sender">Gönderen Kişi</label>
+        <div class="input-wrap">
+          <span class="input-icon">👤</span>
+          <input type="text" id="fb-sender" placeholder="Adınız Soyadınız" />
+        </div>
+
+        <textarea id="fb-message" class="textarea" rows="6" placeholder="Görüş, öneri veya şikayetinizi buraya yazın..."></textarea>
+
+        <button type="button" id="fb-send-btn" class="btn btn-primary">Gönder</button>
+
+        <div class="info-box">
+          <span>ℹ️</span>
+          <span>Mesajlarınız DesuProject geliştiricilerine iletilir.</span>
+        </div>
+      </main>
+
+      <footer class="footer">DesuProject</footer>
+    </section>
+
+    <!-- 5. ÖĞRENCİ LİSTESİ -->
+    <section id="screen-students" class="screen">
+      <header class="topbar topbar-bordered">
+        <button type="button" class="back-btn" data-go="home" aria-label="Geri">&larr;</button>
+        <span class="topbar-title">Öğrenci Listesi</span>
+        <div class="topbar-right logo-slot"></div>
+      </header>
+
+      <main class="page-content">
+        <div class="search-wrap">
+          <span class="input-icon">🔍</span>
+          <input type="text" id="list-search" placeholder="İsim veya sınıf filtrele..." autocomplete="off" />
+        </div>
+        <div id="students-count" class="count-label"></div>
+        <div id="students-list-container" class="results-list"></div>
+      </main>
+
+      <footer class="footer">DesuProject</footer>
+    </section>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="app.js"></script>
+</body>
+  </html>
+  
