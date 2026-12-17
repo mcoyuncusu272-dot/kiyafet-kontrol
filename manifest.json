@@ -1,9 +1,19 @@
 {
+  "id": "/",
   "name": "Kıyafet Kontrolü - DesuProject",
   "short_name": "Kıyafet Kontrol",
-  "start_url": ".",
+  "description": "Siirt Abdülhamid Han MTAL haftalık kıyafet kontrolü ve ihlal takip uygulaması.",
+  "start_url": "/",
   "display": "standalone",
   "background_color": "#f6f8fb",
   "theme_color": "#102a56",
-  "lang": "tr"
+  "lang": "tr",
+  "icons": [
+    {
+      "src": "1797499148149.jpg",
+      "sizes": "1024x1024",
+      "type": "image/jpeg",
+      "purpose": "any"
+    }
+  ]
 }
