@@ -110,7 +110,6 @@ async function onSignedIn(user) {
   currentUser = user;
   const teacherName = formatTeacherName(user.email);
   document.getElementById("welcome-user").textContent = `Hoş geldiniz, ${teacherName}`;
-  document.getElementById("fb-sender").value = teacherName;
   await loadData();
   showScreen("home");
 }
@@ -358,7 +357,7 @@ document.getElementById("list-search").addEventListener("input", (e) => {
   renderStudentList(e.target.value);
 });
 
-// Oturum kontrolü (uygulama açılınca giriş yapmışsa doğrudan ana ekrana git)
+// Oturum kontrolü
 (async function init() {
   const { data } = await sb.auth.getSession();
   if (data && data.session && data.session.user) {
