@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Öneri & Fikir | DesuProject</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #f4f6f9;
+      color: #1f2937;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 24px 16px 32px;
+    }
+    .card {
+      width: 100%;
+      max-width: 440px;
+      background: #ffffff;
+      border-radius: 18px;
+      padding: 22px 20px;
+      box-shadow: 0 8px 28px rgba(15, 23, 42, 0.08);
+    }
+    .header {
+      margin-bottom: 18px;
+    }
+    .header h1 {
+      font-size: 20px;
+      font-weight: 700;
+      color: #111827;
+    }
+    .header p {
+      font-size: 13px;
+      color: #6b7280;
+      margin-top: 3px;
+    }
+    .label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: #374151;
+      margin-bottom: 8px;
+      margin-top: 14px;
+    }
+    .req {
+      color: #dc2626;
+    }
+    .pills {
+      display: flex;
+      gap: 8px;
+    }
+    .pill {
+      padding: 9px 18px;
+      border-radius: 999px;
+      border: 1.5px solid #d1d5db;
+      background: #fff;
+      color: #374151;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .pill.active {
+      background: #1d4ed8;
+      border-color: #1d4ed8;
+      color: #fff;
+    }
+    input, textarea {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1.5px solid #d1d5db;
+      border-radius: 12px;
+      font-size: 15px;
+      font-family: inherit;
+      color: #111827;
+      background: #f9fafb;
+      outline: none;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    input:focus, textarea:focus {
+      border-color: #1d4ed8;
+      background: #fff;
+    }
+    input.invalid, textarea.invalid {
+      border-color: #dc2626;
+      background: #fef2f2;
+    }
+    textarea {
+      min-height: 120px;
+      resize: vertical;
+    }
+    .info {
+      font-size: 12px;
+      color: #6b7280;
+      margin-top: 12px;
+      line-height: 1.4;
+    }
+    .btn {
+      width: 100%;
+      margin-top: 16px;
+      padding: 13px;
+      border: none;
+      border-radius: 12px;
+      background: #1d4ed8;
+      color: #fff;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity 0.15s ease;
+    }
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+    .error {
+      margin-top: 10px;
+      font-size: 13px;
+      color: #dc2626;
+      font-weight: 600;
+      display: none;
+    }
+    .success {
+      text-align: center;
+      padding: 18px 6px;
+      display: none;
+    }
+    .success-icon {
+      width: 52px;
+      height: 52px;
+      margin: 0 auto 12px;
+      border-radius: 50%;
+      background: #dcfce7;
+      color: #15803d;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      font-weight: 700;
+    }
+    .success h2 {
+      font-size: 18px;
+      color: #111827;
+      margin-bottom: 6px;
+    }
+    .success p {
+      font-size: 14px;
+      color: #4b5563;
+      margin-bottom: 16px;
+    }
+    .btn-outline {
+      background: #f3f4f6;
+      color: #111827;
+    }
+    footer {
+      margin-top: 18px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #374151;
+      letter-spacing: 0.3px;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="header">
+      <h1>Öneri &amp; Fikir Kutusu</h1>
+      <p>Uygulama için görüşlerini paylaş</p>
+    </div>
+
+    <form id="oneriForm" novalidate>
+      <span class="label">Kategori</span>
+      <div class="pills" id="kategoriList">
+        <button type="button" class="pill active" data-val="Öneri">Öneri</button>
+        <button type="button" class="pill" data-val="Fikir">Fikir</button>
+      </div>
+
+      <label class="label" for="gonderen">Adın veya Instagram kullanıcı adın <span class="req">*</span></label>
+      <input
+        type="text"
+        id="gonderen"
+        placeholder="ör: @kullaniciadi veya Ahmet"
+        maxlength="100"
+        required
+      />
+
+      <label class="label" for="mesaj">Mesajın <span class="req">*</span></label>
+      <textarea
+        id="mesaj"
+        placeholder="Uygulamaya ne ekleyelim, neyi düzeltelim?"
+        maxlength="1000"
+        required
+      ></textarea>
+
+      <p class="info">Mesajlarınız DesuProject geliştiricilerine iletilir.</p>
+      <p class="error" id="errorMsg"></p>
+
+      <button type="submit" class="btn" id="submitBtn">Gönder</button>
+    </form>
+
+    <div class="success" id="successBox">
+      <div class="success-icon">✓</div>
+      <h2>Teşekkürler!</h2>
+      <p>Mesajın ulaştı, en kısa sürede inceleyeceğiz.</p>
+      <button type="button" class="btn btn-outline" id="againBtn">Yeni Mesaj Gönder</button>
+    </div>
+  </div>
+
+  <footer>DesuProject</footer>
+
+  <script>
+    const SUPABASE_URL = "https://dvuqwseeliqnmtuzrixi.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_ZoPNA6W1pZH1xzoNqJNmJA_fAXLjE7P";
+
+    let seciliKategori = "Öneri";
+    const pills = document.querySelectorAll(".pill");
+    const form = document.getElementById("oneriForm");
+    const gonderenInput = document.getElementById("gonderen");
+    const mesajInput = document.getElementById("mesaj");
+    const submitBtn = document.getElementById("submitBtn");
+    const errorMsg = document.getElementById("errorMsg");
+    const successBox = document.getElementById("successBox");
+    const againBtn = document.getElementById("againBtn");
+
+    pills.forEach((pill) => {
+      pill.addEventListener("click", () => {
+        pills.forEach((p) => p.classList.remove("active"));
+        pill.classList.add("active");
+        seciliKategori = pill.dataset.val;
+      });
+    });
+
+    gonderenInput.addEventListener("input", () => gonderenInput.classList.remove("invalid"));
+    mesajInput.addEventListener("input", () => mesajInput.classList.remove("invalid"));
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      errorMsg.style.display = "none";
+
+      const gonderen = gonderenInput.value.trim();
+      const mesaj = mesajInput.value.trim();
+
+      if (gonderen.length < 2) {
+        gonderenInput.classList.add("invalid");
+        gonderenInput.focus();
+        errorMsg.textContent = "Göndermek için lütfen adını veya Instagram kullanıcı adını yaz.";
+        errorMsg.style.display = "block";
+        return;
+      }
+
+      if (!mesaj) {
+        mesajInput.classList.add("invalid");
+        mesajInput.focus();
+        errorMsg.textContent = "Lütfen mesajını yaz.";
+        errorMsg.style.display = "block";
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Gönderiliyor...";
+
+      try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/story_oneriler`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "apikey": SUPABASE_KEY,
+            "Authorization": `Bearer ${SUPABASE_KEY}`,
+            "Prefer": "return=minimal"
+          },
+          body: JSON.stringify({
+            gonderen,
+            kategori: seciliKategori,
+            mesaj
+          })
+        });
+
+        if (!res.ok) throw new Error("Kayıt başarısız");
+
+        form.reset();
+        pills.forEach((p) => p.classList.remove("active"));
+        pills[0].classList.add("active");
+        seciliKategori = "Öneri";
+        form.style.display = "none";
+        successBox.style.display = "block";
+      } catch (err) {
+        errorMsg.textContent = "Gönderilemedi, internetini kontrol edip tekrar dene.";
+        errorMsg.style.display = "block";
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Gönder";
+      }
+    });
+
+    againBtn.addEventListener("click", () => {
+      successBox.style.display = "none";
+      form.style.display = "block";
+    });
+  </script>
+</body>
+</html>
