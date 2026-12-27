@@ -5,14 +5,26 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#102a56" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Kıyafet Kontrol" />
   <link rel="apple-touch-icon" href="1797500852632.png" />
-  <title>Kıyafet Kontrolü - DesuProject</title>
+  <title>Kıyafet Kontrolü</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
+  <!-- AÇILIŞ EKRANI (SPLASH) -->
+  <div id="splash-screen" class="splash-screen">
+    <div class="splash-content">
+      <div class="splash-logo-ring">
+        <img src="1797499148149.jpg" alt="Siirt Abdülhamid Han MTAL" />
+      </div>
+      <h1 class="splash-title">Kıyafet Kontrolü</h1>
+      <p class="splash-sub">Siirt Abdülhamid Han MTAL</p>
+      <div class="splash-loader"><span></span></div>
+    </div>
+  </div>
+
   <template id="school-logo-tpl">
     <div class="school-logo" title="Siirt Abdülhamid Han MTAL">
       <img src="1797499148149.jpg" alt="Okul Logosu" width="42" height="42" style="border-radius:50%; object-fit:cover;" />
@@ -48,8 +60,6 @@
           <button type="submit" id="login-btn" class="btn btn-primary">Giriş Yap</button>
         </form>
       </main>
-
-      <footer class="footer footer-strong">DesuProject</footer>
     </section>
 
     <!-- 2. ANA EKRAN -->
@@ -83,8 +93,6 @@
 
         <button type="button" id="logout-btn" class="logout-link">Çıkış Yap</button>
       </main>
-
-      <footer class="footer">DesuProject</footer>
     </section>
 
     <!-- 3. KIYAFET KONTROLÜ EKRANI -->
@@ -114,6 +122,9 @@
               </div>
             </div>
             <div id="detail-alert" class="alert-box"></div>
+            <div id="detail-today-lock" class="today-lock-box hidden">
+              ✅ Bu öğrenciye bugün zaten ihlal girildi. Günde en fazla 1 ihlal kaydedilebilir.
+            </div>
             <div id="detail-history" class="history-list"></div>
           </div>
 
@@ -136,8 +147,6 @@
           <button type="button" id="save-violation-btn" class="btn btn-danger">Kıyafet İhlali Kaydet</button>
         </div>
       </main>
-
-      <footer class="footer">DesuProject</footer>
     </section>
 
     <!-- 4. ÖNERİ VE ŞİKAYET KUTUSU -->
@@ -167,11 +176,9 @@
 
         <div class="info-box">
           <span>ℹ️</span>
-          <span>Mesajlarınız DesuProject geliştiricilerine iletilir.</span>
+          <span>Mesajlarınız uygulama geliştiricilerine iletilir.</span>
         </div>
       </main>
-
-      <footer class="footer">DesuProject</footer>
     </section>
 
     <!-- 5. ÖĞRENCİ LİSTESİ -->
@@ -185,13 +192,12 @@
       <main class="page-content">
         <div class="search-wrap">
           <span class="input-icon">🔍</span>
-          <input type="text" id="list-search" placeholder="İsim veya sınıf filtrele..." autocomplete="off" />
+          <input type="text" id="list-search" placeholder="İsim, sınıf veya no filtrele..." autocomplete="off" />
         </div>
+        <div id="class-chips" class="class-chips"></div>
         <div id="students-count" class="count-label"></div>
         <div id="students-list-container" class="results-list"></div>
       </main>
-
-      <footer class="footer">DesuProject</footer>
     </section>
   </div>
 
