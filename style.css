@@ -118,6 +118,18 @@ body {
   100% { transform: translateX(260%); }
 }
 
+.offline-banner {
+  background: #334155;
+  color: #ffffff;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 6px 12px;
+  position: sticky;
+  top: 0;
+  z-index: 1500;
+}
+
 .app-shell {
   max-width: 480px;
   min-height: 100dvh;
@@ -391,6 +403,24 @@ body {
   cursor: not-allowed;
 }
 
+.btn-undo {
+  margin-top: 10px;
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 9px;
+  border: 1.5px solid #c62828;
+  background: #ffffff;
+  color: #c62828;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-undo:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
 .results-list {
   display: flex;
   flex-direction: column;
@@ -407,6 +437,7 @@ body {
   padding: 14px;
   cursor: pointer;
   text-align: left;
+  gap: 10px;
 }
 
 .result-name {
@@ -468,6 +499,42 @@ body {
   font-size: 12px;
   font-weight: 600;
   color: var(--muted);
+}
+
+/* İSTATİSTİK KARTLARI */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.stat-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 14px 12px;
+  text-align: center;
+}
+
+.stat-value {
+  font-size: 24px;
+  font-weight: 800;
+  color: var(--navy);
+}
+
+.stat-value.red {
+  color: var(--red);
+}
+
+.stat-value.green {
+  color: var(--green-text);
+}
+
+.stat-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  margin-top: 2px;
 }
 
 .badge-count {
@@ -539,7 +606,7 @@ body {
 }
 
 .today-lock-box {
-  padding: 11px 13px;
+  padding: 12px 13px;
   border-radius: 10px;
   font-size: 13px;
   font-weight: 700;
