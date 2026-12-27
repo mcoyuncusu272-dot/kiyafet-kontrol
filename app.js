@@ -10,6 +10,8 @@ let violationCounts = {};
 let selectedStudent = null;
 let selectedType = "Forma yok";
 let selectedCategory = "Öneri";
+let selectedClass = "Tümü";
+let hasViolationToday = false;
 
 // Türkçe karakterleri sadeleştir (arama ve kullanıcı adı için)
 function normalizeTR(text) {
@@ -54,12 +56,26 @@ function getTodayISO() {
   return `${y}-${m}-${d}`;
 }
 
+function sortClassNames(a, b) {
+  const numA = parseInt(a, 10) || 99;
+  const numB = parseInt(b, 10) || 99;
+  if (numA !== numB) return numA - numB;
+  return a.localeCompare(b, "tr-TR");
+}
+
 function showToast(msg) {
   const el = document.getElementById("toast");
   el.textContent = msg;
   el.classList.remove("hidden");
   clearTimeout(window._toastTimer);
-  window._toastTimer = setTimeout(() => el.classList.add("hidden"), 2600);
+  window._toastTimer = setTimeout(() => el.classList.add("hidden"), 2800);
+}
+
+function hideSplash() {
+  const splash = document.getElementById("splash-screen");
+  if (!splash) return;
+  splash.classList.add("hide");
+  setTimeout(() => splash.remove(), 500);
 }
 
 function showScreen(name) {
@@ -69,6 +85,7 @@ function showScreen(name) {
     document.getElementById("auto-date-text").textContent = formatDateTR(getTodayISO());
   }
   if (name === "students") {
+    renderClassChips();
     renderStudentList(document.getElementById("list-search").value);
   }
 }
@@ -142,6 +159,7 @@ document.getElementById("login-form").addEventListener("submit", async (e) => {
 document.getElementById("logout-btn").addEventListener("click", async () => {
   await sb.auth.signOut();
   currentUser = null;
+  selectedClass = "Tümü";
   document.getElementById("login-password").value = "";
   showScreen("login");
 });
@@ -213,9 +231,16 @@ async function selectStudent(id) {
   document.getElementById("detail-meta").textContent = `${selectedStudent.sinif} • Okul No: ${selectedStudent.okul_no || "-"}`;
 
   const alertBox = document.getElementById("detail-alert");
+  const todayLockBox = document.getElementById("detail-today-lock");
   const historyBox = document.getElementById("detail-history");
+  const saveBtn = document.getElementById("save-violation-btn");
+
   alertBox.textContent = "Geçmiş kayıtlar kontrol ediliyor...";
+  todayLockBox.classList.add("hidden");
   historyBox.innerHTML = "";
+  hasViolationToday = false;
+  saveBtn.disabled = true;
+  saveBtn.textContent = "Kontrol ediliyor...";
 
   const { data, error } = await sb
     .from("ihlaller")
@@ -225,7 +250,21 @@ async function selectStudent(id) {
 
   if (error) {
     alertBox.textContent = "Kayıtlar alınamadı.";
+    saveBtn.disabled = false;
+    saveBtn.textContent = "Kıyafet İhlali Kaydet";
     return;
+  }
+
+  const today = getTodayISO();
+  hasViolationToday = data.some((row) => row.tarih && row.tarih.split("T")[0] === today);
+
+  if (hasViolationToday) {
+    todayLockBox.classList.remove("hidden");
+    saveBtn.disabled = true;
+    saveBtn.textContent = "Bugün Zaten Kaydedildi";
+  } else {
+    saveBtn.disabled = false;
+    saveBtn.textContent = "Kıyafet İhlali Kaydet";
   }
 
   if (!data.length) {
@@ -251,9 +290,14 @@ document.querySelectorAll("#violation-chips .chip").forEach((chip) => {
   });
 });
 
-// İhlal kaydet
+// İhlal kaydet (günde en fazla 1 ihlal)
 document.getElementById("save-violation-btn").addEventListener("click", async () => {
   if (!selectedStudent) return;
+  if (hasViolationToday) {
+    showToast("Bu öğrenciye bugün zaten ihlal girildi.");
+    return;
+  }
+
   const btn = document.getElementById("save-violation-btn");
   btn.disabled = true;
   btn.textContent = "Kaydediliyor...";
@@ -267,10 +311,14 @@ document.getElementById("save-violation-btn").addEventListener("click", async ()
     ogretmen_email: currentUser?.email || null
   });
 
-  btn.disabled = false;
-  btn.textContent = "Kıyafet İhlali Kaydet";
-
   if (error) {
+    if (error.code === "23505" || (error.message && error.message.toLowerCase().includes("duplicate"))) {
+      showToast("Bu öğrenciye bugün zaten ihlal girildi.");
+      await selectStudent(selectedStudent.id);
+      return;
+    }
+    btn.disabled = false;
+    btn.textContent = "Kıyafet İhlali Kaydet";
     showToast("Kayıt sırasında hata oluştu!");
     return;
   }
@@ -318,31 +366,74 @@ document.getElementById("fb-send-btn").addEventListener("click", async () => {
   }
 
   document.getElementById("fb-message").value = "";
-  showToast("Mesajınız DesuProject geliştiricilerine iletildi!");
+  showToast("Mesajınız geliştiricilere iletildi!");
 });
 
-// Öğrenci Listesi ekranı
+// Sınıf filtre butonları (Öğrenci Listesi)
+function renderClassChips() {
+  const box = document.getElementById("class-chips");
+  const classes = Array.from(new Set(allStudents.map((s) => s.sinif))).sort(sortClassNames);
+  const options = ["Tümü", ...classes];
+
+  box.innerHTML = options.map((cls) =>
+    `<button type="button" class="class-chip ${selectedClass === cls ? "active" : ""}" data-cls="${cls}">${cls}</button>`
+  ).join("");
+
+  box.querySelectorAll("[data-cls]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      selectedClass = btn.dataset.cls;
+      renderClassChips();
+      renderStudentList(document.getElementById("list-search").value);
+    });
+  });
+}
+
+function buildStudentRow(s) {
+  const cnt = violationCounts[s.id] || 0;
+  const badge = cnt > 0
+    ? `<span class="badge-count">${cnt} ihlal</span>`
+    : `<span class="badge-count badge-clean">Temiz</span>`;
+  return `
+    <button type="button" class="result-item" data-open="${s.id}">
+      <div>
+        <div class="result-name">${s.ad_soyad}</div>
+        <div class="result-meta">${s.sinif} • Okul No: ${s.okul_no || "-"}</div>
+      </div>
+      ${badge}
+    </button>
+  `;
+}
+
+// Öğrenci Listesi ekranı (sınıf sınıf gruplanmış)
 function renderStudentList(filterText = "") {
   const q = normalizeTR(filterText);
-  const filtered = allStudents.filter((s) =>
-    normalizeTR(`${s.ad_soyad} ${s.sinif} ${s.okul_no || ""}`).includes(q)
-  );
+  const filtered = allStudents.filter((s) => {
+    const classOk = selectedClass === "Tümü" || s.sinif === selectedClass;
+    const textOk = !q || normalizeTR(`${s.ad_soyad} ${s.sinif} ${s.okul_no || ""}`).includes(q);
+    return classOk && textOk;
+  });
+
   document.getElementById("students-count").textContent = `Toplam ${filtered.length} öğrenci`;
   const box = document.getElementById("students-list-container");
-  box.innerHTML = filtered.map((s) => {
-    const cnt = violationCounts[s.id] || 0;
-    const badge = cnt > 0
-      ? `<span class="badge-count">${cnt} ihlal</span>`
-      : `<span class="badge-count badge-clean">Temiz</span>`;
-    return `
-      <button type="button" class="result-item" data-open="${s.id}">
-        <div>
-          <div class="result-name">${s.ad_soyad}</div>
-          <div class="result-meta">${s.sinif} • Okul No: ${s.okul_no || "-"}</div>
-        </div>
-        ${badge}
-      </button>
-    `;
+
+  if (!filtered.length) {
+    box.innerHTML = `<div class="result-item"><span class="result-meta">Bu filtreye uygun öğrenci bulunamadı.</span></div>`;
+    return;
+  }
+
+  const groups = {};
+  filtered.forEach((s) => {
+    if (!groups[s.sinif]) groups[s.sinif] = [];
+    groups[s.sinif].push(s);
+  });
+
+  const sortedClasses = Object.keys(groups).sort(sortClassNames);
+  box.innerHTML = sortedClasses.map((cls) => {
+    const list = groups[cls];
+    const header = selectedClass === "Tümü"
+      ? `<div class="class-group-header"><span>${cls}</span><span>${list.length} öğrenci</span></div>`
+      : "";
+    return header + list.map(buildStudentRow).join("");
   }).join("");
 
   box.querySelectorAll("[data-open]").forEach((btn) => {
@@ -357,11 +448,17 @@ document.getElementById("list-search").addEventListener("input", (e) => {
   renderStudentList(e.target.value);
 });
 
-// Oturum kontrolü
+// Oturum kontrolü ve açılış ekranı
 (async function init() {
-  const { data } = await sb.auth.getSession();
-  if (data && data.session && data.session.user) {
-    await onSignedIn(data.session.user);
+  const start = Date.now();
+  try {
+    const { data } = await sb.auth.getSession();
+    if (data && data.session && data.session.user) {
+      await onSignedIn(data.session.user);
+    }
+  } finally {
+    const elapsed = Date.now() - start;
+    const wait = Math.max(0, 1100 - elapsed);
+    setTimeout(hideSplash, wait);
   }
 })();
-    
