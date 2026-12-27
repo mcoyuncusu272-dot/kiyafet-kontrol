@@ -622,4 +622,68 @@ function renderStats() {
       classStats[s.sinif].viol += cnt;
       if (cnt > 0) classStats[s.sinif].studentsWithViol += 1;
     });
-    const sortedClasses = Object.ke
+        const sortedClasses = Object.keys(classStats).sort((a, b) => {
+      if (classStats[b].viol !== classStats[a].viol) return classStats[b].viol - classStats[a].viol;
+      return sortClassNames(a, b);
+    });
+    box.innerHTML = sortedClasses.map((cls) => {
+      const st = classStats[cls];
+      const badge = st.viol > 0
+        ? `<span class="badge-count">${st.viol} ihlal</span>`
+        : `<span class="badge-count badge-clean">Temiz</span>`;
+      return `
+        <button type="button" class="result-item" data-open-class="${cls}">
+          <div>
+            <div class="result-name">${cls}</div>
+            <div class="result-meta">${st.total} öğrenci • ${st.studentsWithViol} kişi ihlal yaptı</div>
+          </div>
+          ${badge}
+        </button>
+      `;
+    }).join("");
+  } else {
+    if (!cleanStudents.length) {
+      box.innerHTML = `<div class="result-item"><span class="result-meta">Temiz öğrenci kaydı bulunamadı.</span></div>`;
+      return;
+    }
+    const groups = {};
+    cleanStudents.forEach((s) => {
+      if (!groups[s.sinif]) groups[s.sinif] = [];
+      groups[s.sinif].push(s);
+    });
+    const sortedClasses = Object.keys(groups).sort(sortClassNames);
+    box.innerHTML = sortedClasses.map((cls) => {
+      const list = groups[cls];
+      const header = `<div class="class-group-header"><span>${cls}</span><span>${list.length} temiz</span></div>`;
+      return header + list.map(buildStudentRow).join("");
+    }).join("");
+  }
+
+  box.querySelectorAll("[data-open]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      showScreen("check");
+      selectStudent(btn.dataset.open);
+    });
+  });
+
+  box.querySelectorAll("[data-open-class]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      selectedClass = btn.dataset.openClass;
+      showScreen("students");
+    });
+  });
+}
+
+(async function init() {
+  const start = Date.now();
+  try {
+    const { data } = await sb.auth.getSession();
+    if (data && data.session && data.session.user) {
+      await onSignedIn(data.session.user);
+    }
+  } finally {
+    const elapsed = Date.now() - start;
+    const wait = Math.max(0, 1100 - elapsed);
+    setTimeout(hideSplash, wait);
+  }
+})();
