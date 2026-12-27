@@ -1,6 +1,7 @@
 const SUPABASE_URL = "https://dvuqwseeliqnmtuzrixi.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_ZoPNA6W1pZH1xzoNqJNmJA_fAXLjE7P";
 const DEFAULT_EMAIL_DOMAIN = "okul.local";
+const CACHE_KEY = "kk_offline_cache_v1";
 
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
@@ -11,7 +12,47 @@ let selectedStudent = null;
 let selectedType = "Forma yok";
 let selectedCategory = "Öneri";
 let selectedClass = "Tümü";
+let selectedStatsTab = "top";
 let hasViolationToday = false;
+let todayViolationId = null;
+
+// Service Worker (internetsiz açılış desteği)
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("./sw.js").catch(() => {});
+}
+
+// Çevrimiçi / çevrimdışı durum çubuğu
+function updateOnlineBanner() {
+  const banner = document.getElementById("offline-banner");
+  if (!banner) return;
+  banner.classList.toggle("hidden", navigator.onLine);
+}
+window.addEventListener("online", () => {
+  updateOnlineBanner();
+  if (currentUser) loadData();
+});
+window.addEventListener("offline", updateOnlineBanner);
+updateOnlineBanner();
+
+// Önbellek (localStorage)
+function saveCache() {
+  try {
+    localStorage.setItem(CACHE_KEY, JSON.stringify({ allStudents, violationCounts }));
+  } catch (e) {}
+}
+
+function loadCache() {
+  try {
+    const raw = localStorage.getItem(CACHE_KEY);
+    if (!raw) return false;
+    const parsed = JSON.parse(raw);
+    allStudents = parsed.allStudents || [];
+    violationCounts = parsed.violationCounts || {};
+    return allStudents.length > 0;
+  } catch (e) {
+    return false;
+  }
+}
 
 // Türkçe karakterleri sadeleştir (arama ve kullanıcı adı için)
 function normalizeTR(text) {
@@ -88,6 +129,9 @@ function showScreen(name) {
     renderClassChips();
     renderStudentList(document.getElementById("list-search").value);
   }
+  if (name === "stats") {
+    renderStats();
+  }
 }
 
 // Logoları tüm ekranlara yerleştir
@@ -107,19 +151,29 @@ document.getElementById("toggle-pass").addEventListener("click", () => {
   inp.type = inp.type === "password" ? "text" : "password";
 });
 
-// Veri yükleme
+// Veri yükleme (internet yoksa önbellekten yükler)
 async function loadData() {
-  const [stuRes, vRes] = await Promise.all([
-    sb.from("ogrenciler").select("*").order("ad_soyad", { ascending: true }),
-    sb.from("ihlaller").select("ogrenci_id")
-  ]);
+  if (!navigator.onLine) {
+    loadCache();
+    return;
+  }
 
-  if (!stuRes.error && stuRes.data) allStudents = stuRes.data;
-  violationCounts = {};
-  if (!vRes.error && vRes.data) {
-    vRes.data.forEach((row) => {
-      violationCounts[row.ogrenci_id] = (violationCounts[row.ogrenci_id] || 0) + 1;
-    });
+  try {
+    const [stuRes, vRes] = await Promise.all([
+      sb.from("ogrenciler").select("*").order("ad_soyad", { ascending: true }),
+      sb.from("ihlaller").select("ogrenci_id")
+    ]);
+
+    if (!stuRes.error && stuRes.data) allStudents = stuRes.data;
+    violationCounts = {};
+    if (!vRes.error && vRes.data) {
+      vRes.data.forEach((row) => {
+        violationCounts[row.ogrenci_id] = (violationCounts[row.ogrenci_id] || 0) + 1;
+      });
+    }
+    saveCache();
+  } catch (e) {
+    loadCache();
   }
 }
 
@@ -137,6 +191,13 @@ document.getElementById("login-form").addEventListener("submit", async (e) => {
   const errBox = document.getElementById("login-error");
   const btn = document.getElementById("login-btn");
   errBox.classList.add("hidden");
+
+  if (!navigator.onLine) {
+    errBox.textContent = "İlk giriş için internet bağlantısı gerekli.";
+    errBox.classList.remove("hidden");
+    return;
+  }
+
   btn.disabled = true;
   btn.textContent = "Giriş yapılıyor...";
 
@@ -157,7 +218,7 @@ document.getElementById("login-form").addEventListener("submit", async (e) => {
 
 // Çıkış
 document.getElementById("logout-btn").addEventListener("click", async () => {
-  await sb.auth.signOut();
+  await sb.auth.signOut().catch(() => {});
   currentUser = null;
   selectedClass = "Tümü";
   document.getElementById("login-password").value = "";
@@ -235,10 +296,23 @@ async function selectStudent(id) {
   const historyBox = document.getElementById("detail-history");
   const saveBtn = document.getElementById("save-violation-btn");
 
-  alertBox.textContent = "Geçmiş kayıtlar kontrol ediliyor...";
   todayLockBox.classList.add("hidden");
   historyBox.innerHTML = "";
   hasViolationToday = false;
+  todayViolationId = null;
+
+  if (!navigator.onLine) {
+    const cnt = violationCounts[selectedStudent.id] || 0;
+    alertBox.className = cnt > 0 ? "alert-box" : "alert-box clean";
+    alertBox.textContent = cnt > 0
+      ? `⚠ Toplam İhlal: ${cnt} kez (Çevrimdışı)`
+      : "Geçmiş İhlal: Yok (Çevrimdışı)";
+    saveBtn.disabled = true;
+    saveBtn.textContent = "Kaydetmek için internet gerekli";
+    return;
+  }
+
+  alertBox.textContent = "Geçmiş kayıtlar kontrol ediliyor...";
   saveBtn.disabled = true;
   saveBtn.textContent = "Kontrol ediliyor...";
 
@@ -256,7 +330,12 @@ async function selectStudent(id) {
   }
 
   const today = getTodayISO();
-  hasViolationToday = data.some((row) => row.tarih && row.tarih.split("T")[0] === today);
+  const todayRow = data.find((row) => row.tarih && row.tarih.split("T")[0] === today);
+  hasViolationToday = !!todayRow;
+  todayViolationId = todayRow ? todayRow.id : null;
+
+  violationCounts[selectedStudent.id] = data.length;
+  saveCache();
 
   if (hasViolationToday) {
     todayLockBox.classList.remove("hidden");
@@ -281,6 +360,31 @@ async function selectStudent(id) {
   }
 }
 
+// Bugünkü ihlali geri al (sil)
+document.getElementById("undo-today-btn").addEventListener("click", async () => {
+  if (!selectedStudent || !todayViolationId) return;
+  if (!navigator.onLine) {
+    showToast("Silmek için internet bağlantısı gerekli.");
+    return;
+  }
+  const btn = document.getElementById("undo-today-btn");
+  btn.disabled = true;
+  btn.textContent = "Siliniyor...";
+
+  const { error } = await sb.from("ihlaller").delete().eq("id", todayViolationId);
+
+  btn.disabled = false;
+  btn.textContent = "↩ Bugünkü İhlali Geri Al (Sil)";
+
+  if (error) {
+    showToast("İhlal silinemedi. Lütfen tekrar deneyin.");
+    return;
+  }
+
+  showToast("Bugünkü ihlal geri alındı!");
+  await selectStudent(selectedStudent.id);
+});
+
 // İhlal türü seçimi
 document.querySelectorAll("#violation-chips .chip").forEach((chip) => {
   chip.addEventListener("click", () => {
@@ -293,6 +397,10 @@ document.querySelectorAll("#violation-chips .chip").forEach((chip) => {
 // İhlal kaydet (günde en fazla 1 ihlal)
 document.getElementById("save-violation-btn").addEventListener("click", async () => {
   if (!selectedStudent) return;
+  if (!navigator.onLine) {
+    showToast("Kaydetmek için internet bağlantısı gerekli.");
+    return;
+  }
   if (hasViolationToday) {
     showToast("Bu öğrenciye bugün zaten ihlal girildi.");
     return;
@@ -324,6 +432,7 @@ document.getElementById("save-violation-btn").addEventListener("click", async ()
   }
 
   violationCounts[selectedStudent.id] = (violationCounts[selectedStudent.id] || 0) + 1;
+  saveCache();
   document.getElementById("violation-note").value = "";
   showToast("İhlal kaydedildi!");
   await selectStudent(selectedStudent.id);
@@ -339,6 +448,10 @@ document.querySelectorAll("#feedback-categories .cat-pill").forEach((pill) => {
 });
 
 document.getElementById("fb-send-btn").addEventListener("click", async () => {
+  if (!navigator.onLine) {
+    showToast("Göndermek için internet bağlantısı gerekli.");
+    return;
+  }
   const sender = document.getElementById("fb-sender").value.trim();
   const message = document.getElementById("fb-message").value.trim();
   if (!sender || !message) {
@@ -448,17 +561,65 @@ document.getElementById("list-search").addEventListener("input", (e) => {
   renderStudentList(e.target.value);
 });
 
-// Oturum kontrolü ve açılış ekranı
-(async function init() {
-  const start = Date.now();
-  try {
-    const { data } = await sb.auth.getSession();
-    if (data && data.session && data.session.user) {
-      await onSignedIn(data.session.user);
+// İstatistikler sekmeleri
+document.querySelectorAll("#stats-tabs .cat-pill").forEach((pill) => {
+  pill.addEventListener("click", () => {
+    document.querySelectorAll("#stats-tabs .cat-pill").forEach((p) => p.classList.remove("active"));
+    pill.classList.add("active");
+    selectedStatsTab = pill.dataset.tab;
+    renderStats();
+  });
+});
+
+function renderStats() {
+  const totalStudents = allStudents.length;
+  const totalViolations = Object.values(violationCounts).reduce((sum, n) => sum + n, 0);
+  const violators = allStudents.filter((s) => (violationCounts[s.id] || 0) > 0);
+  const cleanStudents = allStudents.filter((s) => (violationCounts[s.id] || 0) === 0);
+
+  document.getElementById("stats-summary").innerHTML = `
+    <div class="stat-card">
+      <div class="stat-value">${totalStudents}</div>
+      <div class="stat-label">Toplam Öğrenci</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value red">${totalViolations}</div>
+      <div class="stat-label">Toplam İhlal</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value red">${violators.length}</div>
+      <div class="stat-label">İhlal Yapan</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value green">${cleanStudents.length}</div>
+      <div class="stat-label">Hiç Yapmayan</div>
+    </div>
+  `;
+
+  const box = document.getElementById("stats-list-container");
+
+  if (selectedStatsTab === "top") {
+    const sorted = [...violators].sort((a, b) => (violationCounts[b.id] || 0) - (violationCounts[a.id] || 0));
+    if (!sorted.length) {
+      box.innerHTML = `<div class="result-item"><span class="result-meta">Henüz kayıtlı ihlal yok.</span></div>`;
+      return;
     }
-  } finally {
-    const elapsed = Date.now() - start;
-    const wait = Math.max(0, 1100 - elapsed);
-    setTimeout(hideSplash, wait);
-  }
-})();
+    box.innerHTML = sorted.map((s, idx) => `
+      <button type="button" class="result-item" data-open="${s.id}">
+        <div>
+          <div class="result-name">${idx + 1}. ${s.ad_soyad}</div>
+          <div class="result-meta">${s.sinif} • Okul No: ${s.okul_no || "-"}</div>
+        </div>
+        <span class="badge-count">${violationCounts[s.id]} ihlal</span>
+      </button>
+    `).join("");
+  } else if (selectedStatsTab === "classes") {
+    const classStats = {};
+    allStudents.forEach((s) => {
+      if (!classStats[s.sinif]) classStats[s.sinif] = { total: 0, viol: 0, studentsWithViol: 0 };
+      const cnt = violationCounts[s.id] || 0;
+      classStats[s.sinif].total += 1;
+      classStats[s.sinif].viol += cnt;
+      if (cnt > 0) classStats[s.sinif].studentsWithViol += 1;
+    });
+    const sortedClasses = Object.ke
