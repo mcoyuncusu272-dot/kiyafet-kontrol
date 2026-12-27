@@ -25,6 +25,10 @@
     </div>
   </div>
 
+  <div id="offline-banner" class="offline-banner hidden">
+    📡 Çevrimdışı mod — önbellekteki liste gösteriliyor
+  </div>
+
   <template id="school-logo-tpl">
     <div class="school-logo" title="Siirt Abdülhamid Han MTAL">
       <img src="1797499148149.jpg" alt="Okul Logosu" width="42" height="42" style="border-radius:50%; object-fit:cover;" />
@@ -91,6 +95,14 @@
           </div>
         </button>
 
+        <button type="button" class="menu-card" data-go="stats">
+          <div class="menu-icon">📊</div>
+          <div>
+            <div class="menu-title">İstatistikler</div>
+            <div class="menu-sub">En çok ihlal yapanlar ve hiç yapmayanlar</div>
+          </div>
+        </button>
+
         <button type="button" id="logout-btn" class="logout-link">Çıkış Yap</button>
       </main>
     </section>
@@ -123,7 +135,8 @@
             </div>
             <div id="detail-alert" class="alert-box"></div>
             <div id="detail-today-lock" class="today-lock-box hidden">
-              ✅ Bu öğrenciye bugün zaten ihlal girildi. Günde en fazla 1 ihlal kaydedilebilir.
+              <div>✅ Bu öğrenciye bugün zaten ihlal girildi. Günde en fazla 1 ihlal kaydedilebilir.</div>
+              <button type="button" id="undo-today-btn" class="btn-undo">↩ Bugünkü İhlali Geri Al (Sil)</button>
             </div>
             <div id="detail-history" class="history-list"></div>
           </div>
@@ -197,6 +210,27 @@
         <div id="class-chips" class="class-chips"></div>
         <div id="students-count" class="count-label"></div>
         <div id="students-list-container" class="results-list"></div>
+      </main>
+    </section>
+
+    <!-- 6. İSTATİSTİKLER -->
+    <section id="screen-stats" class="screen">
+      <header class="topbar topbar-bordered">
+        <button type="button" class="back-btn" data-go="home" aria-label="Geri">&larr;</button>
+        <span class="topbar-title">İstatistikler</span>
+        <div class="topbar-right logo-slot"></div>
+      </header>
+
+      <main class="page-content">
+        <div class="stats-grid" id="stats-summary"></div>
+
+        <div class="chip-group" id="stats-tabs">
+          <button type="button" class="cat-pill active" data-tab="top">En Çok İhlal</button>
+          <button type="button" class="cat-pill" data-tab="classes">Sınıf Özeti</button>
+          <button type="button" class="cat-pill" data-tab="clean">Hiç Yapmayanlar</button>
+        </div>
+
+        <div id="stats-list-container" class="results-list"></div>
       </main>
     </section>
   </div>
