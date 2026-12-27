@@ -239,5 +239,12 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="app.js"></script>
+    <script>
+    setTimeout(function () {
+      var s = document.getElementById("splash-screen");
+      if (s) { s.classList.add("hide"); setTimeout(function () { s.remove(); }, 500); }
+    }, 1500);
+    </script>
+  
 </body>
 </html>
