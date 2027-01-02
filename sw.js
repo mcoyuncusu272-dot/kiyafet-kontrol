@@ -1,9 +1,10 @@
-const CACHE_NAME = "kiyafet-kontrol-v2";
+const CACHE_NAME = "kiyafet-kontrol-v3";
 const ASSETS = [
   "./",
   "./index.html",
   "./style.css",
   "./app.js",
+  "./telefon.js",
   "./manifest.json",
   "./1797499148149.jpg",
   "./1797500852632.png"
