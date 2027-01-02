@@ -87,6 +87,14 @@
           <span class="hero-cta">Kontrolü Başlat &rsaquo;</span>
         </button>
 
+        <button type="button" id="open-phone-btn" class="menu-card">
+          <div class="menu-icon">📱</div>
+          <div>
+            <div class="menu-title">Telefon Kontrolü</div>
+            <div class="menu-sub">Ders içi telefon kullanım takibi</div>
+          </div>
+        </button>
+
         <button type="button" class="menu-card" data-go="students">
           <div class="menu-icon">👥</div>
           <div>
@@ -233,26 +241,73 @@
         <div id="stats-list-container" class="results-list"></div>
       </main>
     </section>
+
+    <!-- 7. TELEFON KONTROLÜ EKRANI -->
+    <section id="screen-phone" class="screen">
+      <header class="topbar topbar-bordered">
+        <button type="button" id="phone-back-btn" class="back-btn" aria-label="Geri">&larr;</button>
+        <span class="topbar-title">Telefon Kontrolü</span>
+        <div class="topbar-right logo-slot"></div>
+      </header>
+
+      <main class="page-content">
+        <div class="search-wrap">
+          <span class="input-icon">🔍</span>
+          <input type="text" id="phone-search" placeholder="Öğrenci adı, sınıf veya no ara..." autocomplete="off" />
+          <button type="button" id="phone-clear" class="icon-btn hidden" aria-label="Temizle">&times;</button>
+        </div>
+
+        <div id="phone-results" class="results-list"></div>
+
+        <div id="phone-student-detail" class="hidden">
+          <div class="student-card">
+            <div class="student-header">
+              <div class="avatar">📱</div>
+              <div>
+                <div class="student-name" id="phone-detail-name"></div>
+                <div class="student-meta" id="phone-detail-meta"></div>
+              </div>
+            </div>
+            <div id="phone-detail-alert" class="alert-box"></div>
+            <div id="phone-today-lock" class="today-lock-box hidden">
+              <div>✅ Bu öğrenciye bugün zaten telefon kaydı girildi. Günde en fazla 1 kayıt eklenebilir.</div>
+              <button type="button" id="phone-undo-btn" class="btn-undo">↩ Bugünkü Kaydı Geri Al (Sil)</button>
+            </div>
+            <div id="phone-detail-history" class="history-list"></div>
+          </div>
+
+          <div class="section-label">Durum Seçin</div>
+          <div class="chip-group" id="phone-chips">
+            <button type="button" class="chip active" data-ptype="Derste kullanım">Derste kullanım</button>
+            <button type="button" class="chip" data-ptype="İzinsiz çekim">İzinsiz çekim</button>
+            <button type="button" class="chip" data-ptype="Teslim edilmedi">Teslim edilmedi</button>
+            <button type="button" class="chip" data-ptype="Diğer">Diğer</button>
+          </div>
+
+          <div class="input-wrap">
+            <input type="text" id="phone-note" placeholder="Not ekle (isteğe bağlı)..." />
+          </div>
+
+          <div class="auto-date">
+            <span>📅</span> Tarih: <strong id="phone-auto-date-text"></strong> (Otomatik)
+          </div>
+
+          <button type="button" id="save-phone-btn" class="btn btn-danger">Telefon Kullanımı Kaydet</button>
+        </div>
+      </main>
+    </section>
   </div>
 
   <div id="toast" class="toast hidden"></div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="app.js"></script>
-    <script>
+  <script src="telefon.js"></script>
+  <script>
     setTimeout(function () {
       var s = document.getElementById("splash-screen");
       if (s) { s.classList.add("hide"); setTimeout(function () { s.remove(); }, 500); }
     }, 1500);
-    </script>
-  
+  </script>
 </body>
 </html>
-        <button type="button" id="open-phone-btn" class="menu-card">
-          <div class="menu-icon">📱</div>
-          <div>
-            <div class="menu-title">Telefon Kontrolü</div>
-            <div class="menu-sub">Ders içi telefon kullanım takibi</div>
-          </div>
-        </button>
-
