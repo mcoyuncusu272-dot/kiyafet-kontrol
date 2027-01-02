@@ -13,7 +13,6 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <!-- AÇILIŞ EKRANI (SPLASH) -->
   <div id="splash-screen" class="splash-screen">
     <div class="splash-content">
       <div class="splash-logo-ring">
@@ -42,25 +41,20 @@
         <div class="topbar-left"></div>
         <div class="topbar-right logo-slot"></div>
       </header>
-
       <main class="login-content">
         <h1>Öğretmen Girişi</h1>
         <p class="subtitle">Sadece yetkili personel içindir</p>
-
         <form id="login-form" class="form-stack">
           <div class="input-wrap">
             <span class="input-icon">👤</span>
             <input type="text" id="login-username" placeholder="Kullanıcı Adı (ör: Mehmet Demir)" autocomplete="username" required />
           </div>
-
           <div class="input-wrap">
             <span class="input-icon">🔒</span>
             <input type="password" id="login-password" placeholder="Şifre" autocomplete="current-password" required />
             <button type="button" id="toggle-pass" class="icon-btn" aria-label="Şifreyi göster">👁</button>
           </div>
-
           <div id="login-error" class="error-box hidden"></div>
-
           <button type="submit" id="login-btn" class="btn btn-primary">Giriş Yap</button>
         </form>
       </main>
@@ -74,7 +68,6 @@
         </button>
         <div class="topbar-right logo-slot"></div>
       </header>
-
       <main class="page-content">
         <p class="school-name" id="school-name-label">Siirt Abdülhamid Han MTAL</p>
         <h2 class="page-title">Öğrenci &amp; Kıyafet Yönetimi</h2>
@@ -85,14 +78,6 @@
           <div class="hero-title">Kıyafet Kontrolü</div>
           <div class="hero-sub">Haftalık sıra ve ihlal takibi</div>
           <span class="hero-cta">Kontrolü Başlat &rsaquo;</span>
-        </button>
-
-        <button type="button" id="open-phone-btn" class="menu-card">
-          <div class="menu-icon">📱</div>
-          <div>
-            <div class="menu-title">Telefon Kontrolü</div>
-            <div class="menu-sub">Ders içi telefon kullanım takibi</div>
-          </div>
         </button>
 
         <button type="button" class="menu-card" data-go="students">
@@ -111,6 +96,14 @@
           </div>
         </button>
 
+        <button type="button" id="open-phone-btn" class="menu-card">
+          <div class="menu-icon">📱</div>
+          <div>
+            <div class="menu-title">Telefon Kontrolü</div>
+            <div class="menu-sub">Ders içi telefon kullanım takibi</div>
+          </div>
+        </button>
+
         <button type="button" id="logout-btn" class="logout-link">Çıkış Yap</button>
       </main>
     </section>
@@ -122,16 +115,13 @@
         <span class="topbar-title">Kıyafet Kontrolü</span>
         <div class="topbar-right logo-slot"></div>
       </header>
-
       <main class="page-content">
         <div class="search-wrap">
           <span class="input-icon">🔍</span>
           <input type="text" id="check-search" placeholder="Öğrenci adı, sınıf veya no ara..." autocomplete="off" />
           <button type="button" id="check-clear" class="icon-btn hidden" aria-label="Temizle">&times;</button>
         </div>
-
         <div id="search-results" class="results-list"></div>
-
         <div id="student-detail" class="hidden">
           <div class="student-card">
             <div class="student-header">
@@ -148,7 +138,6 @@
             </div>
             <div id="detail-history" class="history-list"></div>
           </div>
-
           <div class="section-label">İhlal Türü Seçin</div>
           <div class="chip-group" id="violation-chips">
             <button type="button" class="chip active" data-type="Forma yok">Forma yok</button>
@@ -156,15 +145,12 @@
             <button type="button" class="chip" data-type="Uygunsuz ayakkabı">Uygunsuz ayakkabı</button>
             <button type="button" class="chip" data-type="Diğer">Diğer</button>
           </div>
-
           <div class="input-wrap">
             <input type="text" id="violation-note" placeholder="Not ekle (isteğe bağlı)..." />
           </div>
-
           <div class="auto-date">
             <span>📅</span> Tarih: <strong id="auto-date-text"></strong> (Otomatik)
           </div>
-
           <button type="button" id="save-violation-btn" class="btn btn-danger">Kıyafet İhlali Kaydet</button>
         </div>
       </main>
@@ -177,24 +163,19 @@
         <span class="topbar-title">Öneri ve Şikayet Kutusu</span>
         <div class="topbar-right logo-slot"></div>
       </header>
-
       <main class="page-content">
         <div class="chip-group" id="feedback-categories">
           <button type="button" class="cat-pill active" data-cat="Öneri">Öneri</button>
           <button type="button" class="cat-pill" data-cat="Şikayet">Şikayet</button>
           <button type="button" class="cat-pill" data-cat="Teknik Sorun">Teknik Sorun</button>
         </div>
-
         <label class="field-label" for="fb-sender">Gönderen Kişi</label>
         <div class="input-wrap">
           <span class="input-icon">👤</span>
           <input type="text" id="fb-sender" placeholder="Adınız Soyadınız" />
         </div>
-
         <textarea id="fb-message" class="textarea" rows="6" placeholder="Görüş, öneri veya şikayetinizi buraya yazın..."></textarea>
-
         <button type="button" id="fb-send-btn" class="btn btn-primary">Gönder</button>
-
         <div class="info-box">
           <span>ℹ️</span>
           <span>Mesajlarınız uygulama geliştiricilerine iletilir.</span>
@@ -209,7 +190,6 @@
         <span class="topbar-title">Öğrenci Listesi</span>
         <div class="topbar-right logo-slot"></div>
       </header>
-
       <main class="page-content">
         <div class="search-wrap">
           <span class="input-icon">🔍</span>
@@ -228,16 +208,13 @@
         <span class="topbar-title">İstatistikler</span>
         <div class="topbar-right logo-slot"></div>
       </header>
-
       <main class="page-content">
         <div class="stats-grid" id="stats-summary"></div>
-
         <div class="chip-group" id="stats-tabs">
           <button type="button" class="cat-pill active" data-tab="top">En Çok İhlal</button>
           <button type="button" class="cat-pill" data-tab="classes">Sınıf Özeti</button>
           <button type="button" class="cat-pill" data-tab="clean">Hiç Yapmayanlar</button>
         </div>
-
         <div id="stats-list-container" class="results-list"></div>
       </main>
     </section>
@@ -249,16 +226,13 @@
         <span class="topbar-title">Telefon Kontrolü</span>
         <div class="topbar-right logo-slot"></div>
       </header>
-
       <main class="page-content">
         <div class="search-wrap">
           <span class="input-icon">🔍</span>
           <input type="text" id="phone-search" placeholder="Öğrenci adı, sınıf veya no ara..." autocomplete="off" />
           <button type="button" id="phone-clear" class="icon-btn hidden" aria-label="Temizle">&times;</button>
         </div>
-
         <div id="phone-results" class="results-list"></div>
-
         <div id="phone-student-detail" class="hidden">
           <div class="student-card">
             <div class="student-header">
@@ -275,7 +249,6 @@
             </div>
             <div id="phone-detail-history" class="history-list"></div>
           </div>
-
           <div class="section-label">Durum Seçin</div>
           <div class="chip-group" id="phone-chips">
             <button type="button" class="chip active" data-ptype="Derste kullanım">Derste kullanım</button>
@@ -283,15 +256,12 @@
             <button type="button" class="chip" data-ptype="Teslim edilmedi">Teslim edilmedi</button>
             <button type="button" class="chip" data-ptype="Diğer">Diğer</button>
           </div>
-
           <div class="input-wrap">
             <input type="text" id="phone-note" placeholder="Not ekle (isteğe bağlı)..." />
           </div>
-
           <div class="auto-date">
             <span>📅</span> Tarih: <strong id="phone-auto-date-text"></strong> (Otomatik)
           </div>
-
           <button type="button" id="save-phone-btn" class="btn btn-danger">Telefon Kullanımı Kaydet</button>
         </div>
       </main>
