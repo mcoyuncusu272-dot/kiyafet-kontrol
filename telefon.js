@@ -14,7 +14,6 @@ async function loadPhoneCounts() {
   });
 }
 
-// Ana ekrandaki Telefon Kontrolü kartı
 const openPhoneBtn = document.getElementById("open-phone-btn");
 if (openPhoneBtn) {
   openPhoneBtn.addEventListener("click", async () => {
@@ -24,20 +23,17 @@ if (openPhoneBtn) {
   });
 }
 
-// Geri butonu (Telefon ekranından ana ekrana)
 const phoneBackBtn = document.getElementById("phone-back-btn");
 if (phoneBackBtn) {
   phoneBackBtn.addEventListener("click", () => showScreen("home"));
 }
 
-// Okul logosu
 const phoneLogoSlot = document.querySelector("#screen-phone .logo-slot");
 if (phoneLogoSlot && !phoneLogoSlot.children.length) {
   const tpl = document.getElementById("school-logo-tpl");
   if (tpl) phoneLogoSlot.appendChild(tpl.content.cloneNode(true));
 }
 
-// Arama
 const phoneSearch = document.getElementById("phone-search");
 const phoneClear = document.getElementById("phone-clear");
 const phoneResults = document.getElementById("phone-results");
@@ -166,7 +162,6 @@ async function selectPhoneStudent(id) {
   }
 }
 
-// Tür seçimi
 document.querySelectorAll("#phone-chips .chip").forEach((chip) => {
   chip.addEventListener("click", () => {
     document.querySelectorAll("#phone-chips .chip").forEach((c) => c.classList.remove("active"));
@@ -175,7 +170,6 @@ document.querySelectorAll("#phone-chips .chip").forEach((chip) => {
   });
 });
 
-// Kaydet
 document.getElementById("save-phone-btn").addEventListener("click", async () => {
   if (!selectedPhoneStudent) return;
   if (!navigator.onLine) {
@@ -217,7 +211,6 @@ document.getElementById("save-phone-btn").addEventListener("click", async () => 
   await selectPhoneStudent(selectedPhoneStudent.id);
 });
 
-// Bugünkü kaydı geri al
 document.getElementById("phone-undo-btn").addEventListener("click", async () => {
   if (!selectedPhoneStudent || !todayPhoneViolationId) return;
   if (!navigator.onLine) {
